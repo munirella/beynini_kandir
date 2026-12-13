@@ -47,6 +47,7 @@ Kit.init = () => Kit.apply();
       <li data-t="rule3"></li>
     </ul>
     <p class="note" data-t="cvNote"></p>
+    <label class="row" style="gap:10px;font-size:15px;cursor:pointer"><input type="checkbox" id="cvd" style="width:22px;height:22px"> <span>Renkleri ayırt etmekte zorlanıyorum</span></label>
     <p class="note" id="abortNote" hidden data-t="aborted"></p>
     <button type="button" class="btn primary block" id="btnPractice" data-t="startPractice"></button>
   </section>
@@ -149,7 +150,7 @@ window.STR = Kit.withCommon({
     rule1: 'Önce geri bildirimli 8 deneme. Sonra asıl görev: 40 kelime (yaklaşık 2 dakika).',
     rule2: 'Hepimiz aynı şekilde yapalım: telefonu dik tut ve işaret parmağınla dokun.',
     rule3: 'Bitirene kadar bu sayfada kal. Sayfadan çıkarsan görev baştan başlar.',
-    cvNote: 'Renkleri ayırt etmekte zorlanıyorsan bu görevi bir arkadaşınla birlikte izleyerek takip edebilirsin.',
+    cvNote: 'Renkleri ayırt etmekte zorlanıyorsan görevi yine yapabilirsin; aşağıdaki kutuyu işaretlersen sonucun salonun verisine eklenmez.',
     aborted: 'Sayfadan çıkıldığı için görev durdu. Lütfen yeniden başla.',
     startPractice: 'Denemeye başla',
     practice: 'Deneme',
@@ -343,7 +344,8 @@ function endBlock() {
   show('results');
   if (r.ok) {
     Kit.markDone('stroop');
-    Kit.send('stroop', { stroop: binOf(r.effect) }).then(st => { lastSend = st; renderResults(); });
+    if ($('#cvd').checked) { lastSend = 'cvd'; renderResults(); }
+    else Kit.send('stroop', { stroop: binOf(r.effect) }).then(st => { lastSend = st; renderResults(); });
   }
 }
 let lastPractice = null, lastResult = null, lastSend = null;

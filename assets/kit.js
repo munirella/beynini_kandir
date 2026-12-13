@@ -40,6 +40,7 @@ const Kit = (() => {
   function sendNote(status) {
     if (status === 'sent') return 'Sonucun anonim olarak salonun verisine eklendi.';
     if (status === 'already') return 'Bu görevin sonucu bu telefondan daha önce gönderildi; tekrar yapman sorun değil, ama yalnızca ilk sonucun sayılır.';
+    if (status === 'cvd') return 'Renk görme kutusunu işaretlediğin için sonucun salonun verisine eklenmedi.';
     if (status === 'off') return 'Veri gönderimi şu an kapalı; sonucun yalnızca bu telefonda görünüyor.';
     return 'Sonuç gönderilemedi (bağlantı sorunu olabilir). Sonucunu el kaldırarak paylaşabilirsin.';
   }
