@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Bayrak · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<script>document.write(Kit.topbar)</script>
+<main class="app">
+  <script>document.write(Kit.header('Galeri A', 'Bayrak', 'Bir noktaya 30 saniye bak.'))</script>
+  <section class="card" id="intro">
+    <h2>Nasıl yapılır?</h2>
+    <ol class="list"><li>Telefonu yan çevir ve parlaklığı sonuna kadar aç.</li><li>Ekrana gelen tuhaf renkli bayrağın <b>ortasındaki küçük noktaya</b> 30 saniye boyunca gözünü ayırmadan bak.</li><li>Ekran beyaza dönünce noktaya bakmaya devam et. Ne görüyorsun?</li></ol>
+    <button type="button" class="btn primary block" id="go">Başla</button>
+  </section>
+  <section class="card" id="after" hidden>
+    <h2>Ne gördün?</h2>
+    <p>Çoğu kişi beyaz ekranda kırmızı zemin üzerinde beyaz ay yıldız, yani bayrağın gerçek renklerini görür.</p>
+    <svg viewBox="0 0 300 200" style="width:100%;height:auto;display:block;border-radius:8px" aria-hidden="true">
+<rect width="300" height="200" fill="#E30A17"/>
+<circle cx="100.0" cy="100" r="50.0" fill="#ffffff"/>
+<circle cx="112.5" cy="100" r="40.0" fill="#E30A17"/>
+<polygon points="179.17,100.00 196.44,94.39 196.44,76.22 207.12,90.92 224.39,85.31 213.72,100.00 224.39,114.69 207.12,109.08 196.44,123.78 196.44,105.61" fill="#ffffff"/>
+<circle cx="150.0" cy="100" r="2.6" fill="none"/>
+</svg>
+    <p>Uzun süre aynı renge bakınca o renge duyarlı sistem yoruluyor. Göz camgöbeğine uyum sağladığında beyaz ışıkta tamamlayıcı renk olan kırmızıyı görüyorsun; siyaha uyum sağlayan bölge de beyazdan daha parlak görünüyor.</p>
+    <p class="small muted">Deneme: ardıl imge görünürken uzaktaki bir duvara, sonra yakındaki eline bak. Uzaktayken daha büyük görünür.</p>
+    <button type="button" class="btn block" id="again">Tekrar dene</button>
+  </section>
+</main>
+<script>
+(() => {
+'use strict';
+const { $, $$, esc } = Kit;
+
+const INV = '<svg viewBox="0 0 300 200" style="width:min(96vw,150vh);height:auto;display:block" aria-hidden="true">\n<rect width="300" height="200" fill="#1CF5E8"/>\n<circle cx="100.0" cy="100" r="50.0" fill="#000000"/>\n<circle cx="112.5" cy="100" r="40.0" fill="#1CF5E8"/>\n<polygon points="179.17,100.00 196.44,94.39 196.44,76.22 207.12,90.92 224.39,85.31 213.72,100.00 224.39,114.69 207.12,109.08 196.44,123.78 196.44,105.61" fill="#000000"/>\n<circle cx="150.0" cy="100" r="2.6" fill="#ffffff"/>\n</svg>', WHITE = '<svg viewBox="0 0 300 200" style="width:min(96vw,150vh);height:auto;display:block" aria-hidden="true"><rect width="300" height="200" fill="#ffffff"/><circle cx="150.0" cy="100" r="2.6" fill="#000"/></svg>';
+function run() {
+  let left = 30;
+  const s = Kit.stage(INV, { bg: '#1CF5E8', tip: 'Ortadaki noktaya bak · ' + left, onClose: () => { clearInterval(iv); $('#intro').hidden = true; $('#after').hidden = false; } });
+  const iv = setInterval(() => {
+    left--;
+    if (left > 0) s.setTip('Ortadaki noktaya bak · ' + left);
+    else { clearInterval(iv); s.el.style.background = '#ffffff'; s.inner.innerHTML = WHITE; s.setTip('Noktaya bakmaya devam et. Ne görüyorsun?'); }
+  }, 1000);
+}
+$('#go').addEventListener('click', run);
+$('#again').addEventListener('click', run);
+
+})();
+</script>
+</body>
+</html>

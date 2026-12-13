@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Lekeler · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<script>document.write(Kit.topbar)</script>
+<main class="app">
+  <script>document.write(Kit.header('Galeri E', 'Lekeler', 'Siyah-beyaz lekelerde ne görüyorsun?'))</script>
+  <section class="card" id="card"></section>
+</main>
+<script>
+(() => {
+'use strict';
+const { $, $$, esc } = Kit;
+
+const ITEMS = [
+  { m: 'img/mooney-1.png', o: 'img/mooney-1-orijinal.jpg', ans: 'bir kedi' },
+  { m: 'img/mooney-2.png', o: 'img/mooney-2-orijinal.jpg', ans: 'tabağında bir fincan kahve ve kaşık' }
+];
+let i = 0, step = 0;
+function render() {
+  const it = ITEMS[i];
+  const img = src => `<div class="imgwrap"><img src="${src}" alt=""></div>`;
+  let h = `<p class="progress-top"><span>Görüntü ${i + 1} / ${ITEMS.length}</span></p>`;
+  if (step === 0) h += `<h2>Bu siyah-beyaz lekelerde ne görüyorsun?</h2>${img(it.m)}<p class="muted small">Bir süre bak. Aklına gelen bir şey varsa yanındakine söyleme, içinden tahmin et.</p><button type="button" class="btn primary block" data-n>Cevabı gör</button>`;
+  else if (step === 1) h += `<h2>Bu, ${esc(it.ans)}.</h2>${img(it.o)}<button type="button" class="btn primary block" data-n>Lekelere tekrar bak</button>`;
+  else h += `<h2>Şimdi görmemeye çalış.</h2>${img(it.m)}<p>Görüntü hiç değişmedi; değişen, beyninin artık ne arayacağını bilmesi. Algı yalnızca gözden gelen bilgiden değil, beynin beklentilerinden de oluşuyor. Bir kez öğrenince bu bilgi çok uzun süre kalıyor.</p>${i < ITEMS.length - 1 ? '<button type="button" class="btn primary block" data-next>Sonraki görüntü</button>' : '<a class="btn primary block" href="index.html">Ana sayfaya dön</a>'}`;
+  $('#card').innerHTML = h;
+  const n = $('#card [data-n]'); if (n) n.addEventListener('click', () => { step++; render(); window.scrollTo(0, 0); });
+  const nx = $('#card [data-next]'); if (nx) nx.addEventListener('click', () => { i++; step = 0; render(); window.scrollTo(0, 0); });
+}
+render();
+
+})();
+</script>
+</body>
+</html>

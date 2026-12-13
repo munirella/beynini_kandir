@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Renkler · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<script>document.write(Kit.topbar)</script>
+<script>
+/* PSYC3204 kitinin bu sayfada kullandığı işlevler için uyum katmanı */
+Kit.lang = 'tr';
+Kit.t = v => (v == null ? '' : typeof v === 'string' ? v : (v.tr != null ? v.tr : ''));
+Kit.withCommon = s => ({ tr: Object.assign({ privacy: 'Sonucun anonim olarak toplanır; adın ya da kimliğin kaydedilmez.' }, s.tr), en: s.tr });
+Kit.onLang = () => {};
+Kit.apply = () => {
+  const S = (window.STR && window.STR.tr) || {};
+  Kit.$$('[data-t]').forEach(el => { const v = S[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+};
+Kit.init = () => Kit.apply();
+</script></div>
+<main class="app">
+  <header class="head">
+    <p class="eyebrow" data-t="eyebrow"></p>
+    <h1 data-t="h1"></h1>
+    <p class="lead" data-t="lead"></p>
+  </header>
+
+  <section class="card" id="scrIntro">
+    <h2 data-t="howTitle"></h2>
+    <p data-t="how1"></p>
+    <div class="example" aria-hidden="true">
+      <div class="ex-stage"><span id="exWord"></span></div>
+      <svg class="ex-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="ex-key" id="exKey"></div>
+    </div>
+    <p class="small" id="exCaption"></p>
+    <ul class="list small">
+      <li data-t="rule1"></li>
+      <li data-t="rule2"></li>
+      <li data-t="rule3"></li>
+    </ul>
+    <p class="note" data-t="cvNote"></p>
+    <p class="note" id="abortNote" hidden data-t="aborted"></p>
+    <button type="button" class="btn primary block" id="btnPractice" data-t="startPractice"></button>
+  </section>
+
+  <section class="task" id="scrTask" hidden aria-label="Stroop">
+    <div class="task-top"><span id="taskLabel"></span><span class="mono" id="taskCount"></span></div>
+    <div class="stage"><span id="stim">+</span><span class="fbk" id="fbk"></span></div>
+    <div class="keys" id="keys"></div>
+    <button type="button" class="btn ghost" id="btnQuit" data-t="quit"></button>
+  </section>
+
+  <section class="card" id="scrBetween" hidden>
+    <h2 data-t="pracDoneTitle"></h2>
+    <p id="pracDoneText"></p>
+    <p data-t="pracDoneNext"></p>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnMain" data-t="startMain"></button>
+      <button type="button" class="btn" id="btnPracticeAgain" data-t="practiceAgain"></button>
+    </div>
+  </section>
+
+  <section id="scrResults" hidden>
+    <div class="results">
+      <section class="card" id="resMain"></section>
+      <section class="card" id="resDiscuss">
+        <h2 data-t="discussTitle"></h2>
+        <ol class="list" id="discussList"></ol>
+      </section>
+      <section class="card" id="resHistory"></section>
+    </div>
+  </section>
+</main>
+<footer class="foot"><p data-t="privacy"></p></footer>
+
+
+<script>
+(() => {
+'use strict';
+const { t, esc, $ } = Kit;
+
+window.STR = Kit.withCommon({
+  en: {
+    docTitle: 'Stroop Task · PSYC3204',
+    eyebrow: 'PSYC3204 · Week 1',
+    h1: 'Stroop task',
+    lead: 'A short reaction-time task. Your result is a score from a sample of your behavior, which is exactly what a psychological test produces.',
+    howTitle: 'How it works',
+    how1: 'You will see color words. Ignore what the word says. Tap the button for the color the word is printed in, as fast and as accurately as you can.',
+    rule1: 'First, 8 practice trials with feedback. Then the real task: 40 words (about 2 minutes).',
+    rule2: 'Let’s all do it the same way: hold the phone upright and tap with your index finger.',
+    rule3: 'Stay in this page until you finish. If you leave the page, the task starts over.',
+    cvNote: 'If you have trouble telling colors apart, team up with a classmate and discuss their result together.',
+    aborted: 'The task stopped because the page was left. Please start again.',
+    startPractice: 'Start practice',
+    practice: 'Practice',
+    main: 'Task',
+    quit: 'Stop the task',
+    fbRight: 'Correct',
+    fbWrong: 'Wrong. The ink was',
+    fbSlow: 'Too slow',
+    pracDoneTitle: 'Practice finished',
+    pracDoneNext: 'The real task has 40 words and no feedback, except a short mark when you make an error.',
+    startMain: 'Start the task',
+    practiceAgain: 'Practice again',
+    exCaption: w => `The word says ${w}, but it is printed in red, so you tap RED.`,
+    pracCorrect: (c, n) => `You got ${c} of ${n} practice trials right.`,
+    resultEyebrow: 'Your result',
+    effectLbl: 'Stroop effect',
+    effectPos: e => `When the word and the ink did not match, your typical response was ${e} ms slower.`,
+    effectNeg: e => `In this run you were not slower on mismatched words (effect: ${e} ms). That is unusual; attention, practice, and chance can all play a part.`,
+    notEnough: 'Not enough correct answers to compute a result. Please try again.',
+    con: 'Match', inc: 'Mismatch',
+    conLong: 'Word and ink match', incLong: 'Word and ink do not match',
+    medianRT: 'typical (median) response time',
+    accuracy: p => `${p}% correct`,
+    menti: 'Range to pick in the class poll:',
+    lowAcc: p => `You made many errors (${p}% correct overall). This result may not reflect what the task is meant to measure.`,
+    stripCap: 'Each dot is one correct answer; the vertical line marks your median. Errors are not shown.',
+    discussTitle: 'Talk about it',
+    discuss: [
+      'Which mental process could this task be measuring?',
+      'What could have changed your score that has nothing to do with that process (your phone’s screen, your finger, noise, tiredness)?',
+      'Did everyone do the task with the same instructions and under the same conditions? Why does that matter?',
+      'If you did the task again now, would you get the same result? Try it and compare.'
+    ],
+    histTitle: 'Your runs on this phone',
+    histEmpty: 'No saved runs yet.',
+    again: 'Do the task again',
+    clear: 'Delete saved runs',
+    run: 'Run',
+    words: ['RED', 'BLUE', 'GREEN', 'YELLOW']
+  },
+  tr: {
+    docTitle: 'Renkler · Beynini Kandırabilir misin?',
+    eyebrow: 'Görev 3',
+    h1: 'Renkler',
+    lead: 'Kısa bir tepki süresi görevi. Yaklaşık 2 dakika sürüyor.',
+    howTitle: 'Nasıl yapılır?',
+    how1: 'Ekranda renk adları göreceksin. Kelimenin ne yazdığına bakma. Kelimenin hangi renkle yazıldığını bul ve o rengin düğmesine olabildiğince hızlı ve doğru dokun.',
+    rule1: 'Önce geri bildirimli 8 deneme. Sonra asıl görev: 40 kelime (yaklaşık 2 dakika).',
+    rule2: 'Hepimiz aynı şekilde yapalım: telefonu dik tut ve işaret parmağınla dokun.',
+    rule3: 'Bitirene kadar bu sayfada kal. Sayfadan çıkarsan görev baştan başlar.',
+    cvNote: 'Renkleri ayırt etmekte zorlanıyorsan bu görevi bir arkadaşınla birlikte izleyerek takip edebilirsin.',
+    aborted: 'Sayfadan çıkıldığı için görev durdu. Lütfen yeniden başla.',
+    startPractice: 'Denemeye başla',
+    practice: 'Deneme',
+    main: 'Görev',
+    quit: 'Görevi durdur',
+    fbRight: 'Doğru',
+    fbWrong: 'Yanlış. Yazının rengi:',
+    fbSlow: 'Çok yavaş',
+    pracDoneTitle: 'Deneme bitti',
+    pracDoneNext: 'Asıl görevde 40 kelime var. Geri bildirim yok; yalnızca hata yaptığında kısa bir işaret görünür.',
+    startMain: 'Göreve başla',
+    practiceAgain: 'Denemeyi tekrarla',
+    exCaption: w => `Kelime ${w} yazıyor ama kırmızı renkte, bu yüzden KIRMIZI düğmesine dokunursun.`,
+    pracCorrect: (c, n) => `${n} denemenin ${c} tanesini doğru yaptın.`,
+    resultEyebrow: 'Sonucun',
+    effectLbl: 'Stroop etkisi',
+    effectPos: e => `Kelime ile renk uyuşmadığında tipik yanıtın ${e} ms daha yavaştı.`,
+    effectNeg: e => `Bu denemede uyuşmayan kelimelerde yavaşlamadın (etki: ${e} ms). Bu alışılmadık bir sonuç; dikkat, alıştırma ve şans rol oynamış olabilir.`,
+    notEnough: 'Sonuç hesaplamak için yeterli doğru yanıt yok. Lütfen tekrar dene.',
+    con: 'Uyumlu', inc: 'Uyumsuz',
+    conLong: 'Kelime ve renk aynı', incLong: 'Kelime ve renk farklı',
+    medianRT: 'tipik (ortanca) tepki süresi',
+    accuracy: p => `%${p} doğru`,
+    menti: 'Salonun verisine eklenen aralık:',
+    lowAcc: p => `Hata sayın yüksek (genel doğruluk %${p}). Bu sonuç, görevin ölçmek istediği şeyi iyi yansıtmıyor olabilir.`,
+    stripCap: 'Her nokta doğru bir yanıtı gösteriyor; dikey çizgi ortanca değerini işaretliyor. Hatalı yanıtlar gösterilmiyor.',
+    discussTitle: 'Neden oluyor?',
+    discuss: [
+      'Okumak yetişkinlerde neredeyse otomatik bir süreç: kelimeyi görünce anlamı istemsizce işleniyor.',
+      'Renk ile kelime çatıştığında beynin otomatik okumayı bastırması ve dikkatini renge yönlendirmesi gerekiyor. Bu bastırma zaman alıyor; aradaki fark Stroop etkisi.',
+      'Bu kontrolde ön singulat korteks ve prefrontal korteks gibi bölgelerin rol oynadığı düşünülüyor.'
+    ],
+    histTitle: 'Bu telefondaki denemelerin',
+    histEmpty: 'Henüz kayıtlı uygulama yok.',
+    again: 'Görevi tekrar yap',
+    clear: 'Kayıtlı uygulamaları sil',
+    run: 'Deneme',
+    words: ['KIRMIZI', 'MAVİ', 'YEŞİL', 'SARI']
+  }
+});
+const L = () => window.STR[Kit.lang];
+
+const INK = ['#ff5a52', '#5b95ff', '#3fcf62', '#ffd23f'];   // red, blue, green, yellow (on the dark stage)
+const HKEY = 'psyc3204.stroop.runs';
+const PER_COLOR_MAIN = 5, PER_COLOR_PRACTICE = 1;
+const TIMEOUT_MS = 3000, FIX_MS = 500, MIN_RT = 200;
+
+/* ---------- trial lists ---------- */
+function makePool(per) {
+  const pool = [];
+  for (let ink = 0; ink < 4; ink++) {
+    const others = [0, 1, 2, 3].filter(j => j !== ink);
+    for (let k = 0; k < per; k++) {
+      pool.push({ cond: 'con', ink, word: ink });
+      pool.push({ cond: 'inc', ink, word: others[(k + ink) % 3] });
+    }
+  }
+  return pool;
+}
+function fits(seq, x) {
+  const n = seq.length;
+  if (n && seq[n - 1].ink === x.ink) return false;
+  if (n && seq[n - 1].word === x.word) return false;
+  if (n >= 3 && seq[n - 1].cond === x.cond && seq[n - 2].cond === x.cond && seq[n - 3].cond === x.cond) return false;
+  return true;
+}
+function buildSeq(pool, rnd) {
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const rest = pool.slice();
+    const seq = [];
+    while (rest.length) {
+      const cands = [];
+      for (let k = 0; k < rest.length; k++) if (fits(seq, rest[k])) cands.push(k);
+      if (!cands.length) break;
+      seq.push(rest.splice(cands[Math.floor(rnd() * cands.length)], 1)[0]);
+    }
+    if (!rest.length) return seq;
+  }
+  return Kit.shuffle(pool, rnd);
+}
+
+/* ---------- screens ---------- */
+const scr = { intro: $('#scrIntro'), task: $('#scrTask'), between: $('#scrBetween'), results: $('#scrResults') };
+function show(name) {
+  Object.entries(scr).forEach(([k, el]) => { el.hidden = k !== name; });
+  document.body.classList.toggle('in-task', name === 'task');
+  window.scrollTo(0, 0);
+}
+
+/* ---------- keys ---------- */
+const keysEl = $('#keys');
+keysEl.innerHTML = INK.map((c, k) => `<button type="button" class="key" data-k="${k}" style="background:${c}"></button>`).join('');
+const keyBtns = Array.from(keysEl.querySelectorAll('.key'));
+keyBtns.forEach(b => {
+  b.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button > 0) return;
+    e.preventDefault();
+    const now = performance.now();
+    const ts = (typeof e.timeStamp === 'number' && e.timeStamp > RUN.onset - 5 && e.timeStamp <= now + 1) ? e.timeStamp : now;
+    respond(+b.dataset.k, ts);
+  });
+  b.addEventListener('click', e => { if (e.detail === 0) respond(+b.dataset.k, performance.now()); });
+});
+document.addEventListener('keydown', e => {
+  if (scr.task.hidden) return;
+  const k = ['1', '2', '3', '4'].indexOf(e.key);
+  if (k >= 0) { e.preventDefault(); respond(k, performance.now()); }
+});
+
+/* ---------- running a block ---------- */
+const stim = $('#stim'), fbk = $('#fbk');
+const RUN = { phase: null, trials: [], i: 0, res: [], locked: true, onset: 0, timers: [] };
+function later(fn, ms) { RUN.timers.push(setTimeout(fn, ms)); }
+function clearTimers() { RUN.timers.forEach(clearTimeout); RUN.timers = []; }
+
+function startBlock(phase) {
+  $('#abortNote').hidden = true;
+  RUN.phase = phase;
+  RUN.trials = buildSeq(makePool(phase === 'practice' ? PER_COLOR_PRACTICE : PER_COLOR_MAIN), Math.random);
+  RUN.i = 0;
+  RUN.res = [];
+  $('#taskLabel').textContent = phase === 'practice' ? L().practice : L().main;
+  show('task');
+  nextTrial();
+}
+function nextTrial() {
+  clearTimers();
+  if (RUN.i >= RUN.trials.length) { endBlock(); return; }
+  $('#taskCount').textContent = `${RUN.i + 1} / ${RUN.trials.length}`;
+  RUN.locked = true;
+  stim.textContent = '+';
+  stim.style.color = '';
+  fbk.textContent = '';
+  fbk.className = 'fbk';
+  later(() => {
+    requestAnimationFrame(() => {
+      if (scr.task.hidden) return;
+      const tr = RUN.trials[RUN.i];
+      stim.textContent = L().words[tr.word];
+      stim.style.color = INK[tr.ink];
+      RUN.onset = performance.now();
+      RUN.locked = false;
+      later(() => respond(null, performance.now()), TIMEOUT_MS);
+    });
+  }, FIX_MS);
+}
+function respond(key, tResp) {
+  if (RUN.locked || scr.task.hidden) return;
+  RUN.locked = true;
+  clearTimers();
+  const tr = RUN.trials[RUN.i];
+  const correct = key === tr.ink;
+  RUN.res.push({ cond: tr.cond, rt: Math.max(0, tResp - RUN.onset), correct, timeout: key === null });
+  stim.textContent = '';
+  if (RUN.phase === 'practice') {
+    if (correct) { fbk.textContent = '✓ ' + L().fbRight; fbk.className = 'fbk ok'; }
+    else if (key === null) { fbk.textContent = L().fbSlow; fbk.className = 'fbk no'; }
+    else { fbk.textContent = '✗ ' + L().fbWrong + ' ' + L().words[tr.ink]; fbk.className = 'fbk no'; }
+    later(advance, correct ? 700 : 1300);
+  } else if (!correct) {
+    fbk.textContent = key === null ? L().fbSlow : '✗';
+    fbk.className = 'fbk no';
+    later(advance, 600);
+  } else {
+    later(advance, 250);
+  }
+}
+function advance() { RUN.i++; nextTrial(); }
+function abort(showNote) {
+  clearTimers();
+  RUN.locked = true;
+  show('intro');
+  $('#abortNote').hidden = !showNote;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && !scr.task.hidden) abort(true); });
+$('#btnQuit').addEventListener('click', () => abort(false));
+
+function endBlock() {
+  if (RUN.phase === 'practice') {
+    const c = RUN.res.filter(r => r.correct).length;
+    $('#pracDoneText').textContent = L().pracCorrect(c, RUN.res.length);
+    lastPractice = { c, n: RUN.res.length };
+    show('between');
+    return;
+  }
+  const r = summarize(RUN.res);
+  if (r.ok) saveRun(r);
+  lastResult = r;
+  lastSend = null;
+  renderResults();
+  show('results');
+  if (r.ok) {
+    Kit.markDone('stroop');
+    Kit.send('stroop', { stroop: binOf(r.effect) }).then(st => { lastSend = st; renderResults(); });
+  }
+}
+let lastPractice = null, lastResult = null, lastSend = null;
+
+/* ---------- scoring ---------- */
+function median(a) {
+  if (!a.length) return NaN;
+  const s = a.slice().sort((x, y) => x - y);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function summarize(res) {
+  const valid = r => r.correct && r.rt >= MIN_RT;
+  const rtsCon = res.filter(r => r.cond === 'con' && valid(r)).map(r => r.rt);
+  const rtsInc = res.filter(r => r.cond === 'inc' && valid(r)).map(r => r.rt);
+  const nCon = res.filter(r => r.cond === 'con').length, nInc = res.filter(r => r.cond === 'inc').length;
+  const accCon = res.filter(r => r.cond === 'con' && r.correct).length / Math.max(1, nCon);
+  const accInc = res.filter(r => r.cond === 'inc' && r.correct).length / Math.max(1, nInc);
+  const acc = res.filter(r => r.correct).length / Math.max(1, res.length);
+  const mCon = median(rtsCon), mInc = median(rtsInc);
+  const ok = rtsCon.length >= 5 && rtsInc.length >= 5;
+  return { ok, rtsCon, rtsInc, mCon, mInc, effect: ok ? Math.round(mInc - mCon) : NaN, accCon, accInc, acc, date: new Date().toISOString() };
+}
+const BINS = [[-Infinity, 0, '< 0 ms'], [0, 100, '0-99 ms'], [100, 200, '100-199 ms'], [200, 300, '200-299 ms'], [300, 400, '300-399 ms'], [400, Infinity, '400+ ms']];
+const binOf = e => BINS.find(([a, b]) => e >= a && e < b)[2];
+const pct = x => Math.round(x * 100);
+const sgn = e => (e < 0 ? '−' + Math.abs(e) : String(e));
+
+/* ---------- history ---------- */
+function loadRuns() { const v = Kit.store.get(HKEY, []); return Array.isArray(v) ? v : []; }
+function saveRun(r) {
+  const runs = loadRuns();
+  runs.push({ date: r.date, effect: r.effect, mCon: Math.round(r.mCon), mInc: Math.round(r.mInc), acc: pct(r.acc) });
+  Kit.store.set(HKEY, runs.slice(-10));
+}
+function fmtDate(iso) {
+  const d = new Date(iso);
+  const p = n => String(n).padStart(2, '0');
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* ---------- result views ---------- */
+function stripSvg(r) {
+  const W = 360, H = 132, x0 = 78, x1 = 348, max = 2500;
+  const X = v => x0 + Math.min(v, max) / max * (x1 - x0);
+  const rows = [[r.rtsCon, 40, 'var(--series-1)', L().con, r.mCon], [r.rtsInc, 88, 'var(--series-2)', L().inc, r.mInc]];
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L().con + ': ' + Math.round(r.mCon) + ' ms, ' + L().inc + ': ' + Math.round(r.mInc) + ' ms')}">`;
+  [0, 500, 1000, 1500, 2000, 2500].forEach(v => {
+    s += `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="14" y2="${H - 22}"/>`;
+    s += `<text x="${X(v)}" y="${H - 8}" text-anchor="${v === max ? 'end' : 'middle'}">${v === max ? '2500+' : v}</text>`;
+  });
+  rows.forEach(([rts, y, col, name, med], ri) => {
+    s += `<text class="rowlbl" x="0" y="${y + 4}">${esc(name)}</text>`;
+    rts.forEach((v, k) => {
+      const jy = y + (((k * 7 + ri * 3) % 5) - 2) * 3.2;
+      s += `<circle cx="${X(v).toFixed(1)}" cy="${jy.toFixed(1)}" r="3.6" style="fill:${col}" stroke="var(--surface)" stroke-width="1"/>`;
+    });
+    if (isFinite(med)) {
+      s += `<line class="med" x1="${X(med)}" x2="${X(med)}" y1="${y - 15}" y2="${y + 15}"/>`;
+      const lx = Math.min(x1 - 20, Math.max(x0 + 20, X(med)));
+      s += `<text class="medlbl" x="${lx}" y="${y - 19}" text-anchor="middle">${Math.round(med)}</text>`;
+    }
+  });
+  s += `<text x="${x1}" y="10" text-anchor="end">ms</text>`;
+  return s + `</svg>`;
+}
+function renderResults() {
+  const r = lastResult;
+  if (!r) return;
+  const S = L();
+  let h = `<p class="eyebrow">${esc(S.resultEyebrow)}</p>`;
+  if (!r.ok) {
+    h += `<p>${esc(S.notEnough)}</p><button type="button" class="btn primary block" data-again>${esc(S.again)}</button>`;
+    $('#resMain').innerHTML = h;
+  } else {
+    h += `<div class="eff"><span class="big">${sgn(r.effect)} ms</span><span>${esc(S.effectLbl)}</span></div>`;
+    h += `<p>${esc(r.effect > 0 ? S.effectPos(r.effect) : S.effectNeg(sgn(r.effect)))}</p>`;
+    h += `<div class="stats">`
+      + `<div class="stat"><span class="lbl"><i style="background:var(--series-1)"></i>${esc(S.conLong)}</span><span class="val">${Math.round(r.mCon)} ms</span><span class="sub">${esc(S.medianRT)} · ${esc(S.accuracy(pct(r.accCon)))}</span></div>`
+      + `<div class="stat"><span class="lbl"><i style="background:var(--series-2)"></i>${esc(S.incLong)}</span><span class="val">${Math.round(r.mInc)} ms</span><span class="sub">${esc(S.medianRT)} · ${esc(S.accuracy(pct(r.accInc)))}</span></div>`
+      + `</div>`;
+    if (r.acc < 0.8) h += `<p class="note">${esc(S.lowAcc(pct(r.acc)))}</p>`;
+    h += `<div class="menti"><span class="small">${esc(S.menti)}</span><b>${esc(binOf(r.effect))}</b></div>`;
+    if (lastSend) h += `<p class="sent">${esc(Kit.sendNote(lastSend))}</p>`;
+    h += `<figure class="strip" style="margin:0">${stripSvg(r)}<figcaption class="small muted">${esc(S.stripCap)}</figcaption></figure>`;
+    $('#resMain').innerHTML = h;
+  }
+  $('#discussList').innerHTML = S.discuss.map(q => `<li>${esc(q)}</li>`).join('');
+  renderHistory();
+  const again = $('#resMain [data-again]');
+  if (again) again.addEventListener('click', () => startBlock('practice'));
+}
+function renderHistory() {
+  const S = L();
+  const runs = loadRuns();
+  let h = `<h2>${esc(S.histTitle)}</h2>`;
+  if (!runs.length) h += `<p class="muted">${esc(S.histEmpty)}</p>`;
+  else h += `<ul class="hist">${runs.map((x, k) => `<li><span>${esc(S.run)} ${k + 1} · ${fmtDate(x.date)}</span><span class="mono">${sgn(x.effect)} ms</span></li>`).join('')}</ul>`;
+  h += `<div class="row"><button type="button" class="btn primary" data-again2>${esc(S.again)}</button>`;
+  if (runs.length) h += `<button type="button" class="btn ghost" data-clear>${esc(S.clear)}</button>`;
+  h += `</div>`;
+  $('#resHistory').innerHTML = h;
+  $('#resHistory [data-again2]').addEventListener('click', () => startBlock('main'));
+  const c = $('#resHistory [data-clear]');
+  if (c) c.addEventListener('click', () => { Kit.store.set(HKEY, []); renderHistory(); });
+}
+
+/* ---------- static text that depends on language ---------- */
+function renderStatic() {
+  const S = L();
+  keyBtns.forEach((b, k) => { b.textContent = S.words[k]; b.setAttribute('aria-label', S.words[k]); });
+  const ex = $('#exWord');
+  ex.textContent = S.words[1];
+  ex.style.color = INK[0];
+  const ek = $('#exKey');
+  ek.textContent = S.words[0];
+  ek.style.background = INK[0];
+  $('#exCaption').textContent = S.exCaption(S.words[1]);
+  if (lastPractice) $('#pracDoneText').textContent = S.pracCorrect(lastPractice.c, lastPractice.n);
+  $('#taskLabel').textContent = RUN.phase === 'main' ? S.main : S.practice;
+  if (!scr.results.hidden) renderResults();
+}
+
+$('#btnPractice').addEventListener('click', () => startBlock('practice'));
+$('#btnMain').addEventListener('click', () => startBlock('main'));
+$('#btnPracticeAgain').addEventListener('click', () => startBlock('practice'));
+
+Kit.init();
+renderStatic();
+Kit.onLang(renderStatic);
+window.__stroop = { makePool, buildSeq, fits, summarize, median, RUN };
+})();
+
+</script>
+</body>
+</html>

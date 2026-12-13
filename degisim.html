@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Fotoğraf · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<script>document.write(Kit.topbar)</script>
+<main class="app">
+  <script>document.write(Kit.header('Galeri F', 'Fotoğraf', '30 saniye dikkatle izle.'))</script>
+  <section class="card" id="intro">
+    <h2>Nasıl yapılır?</h2>
+    <p>Bir fotoğraf göreceksin. Yaklaşık 30 saniye boyunca dikkatle izle. Fotoğrafta bir şey değişirse <b>"Bir şey değişti!"</b> düğmesine bas.</p>
+    <button type="button" class="btn primary block" id="go">Başla</button>
+  </section>
+  <section class="card" id="watch" hidden>
+    <div class="imgwrap" style="display:grid">
+      <img src="img/roket-a.jpg" alt="" style="grid-area:1/1">
+      <img src="img/roket-b.jpg" alt="" id="imgB" style="grid-area:1/1;opacity:0">
+    </div>
+    <div class="bar"><i id="pb" style="width:0%"></i></div>
+    <button type="button" class="btn primary block" id="saw">Bir şey değişti!</button>
+  </section>
+  <section class="card" id="ask" hidden>
+    <h2>Süre doldu. Fotoğrafta bir şey değişti mi?</h2>
+    <div class="row"><button type="button" class="btn" data-a="y">Evet, değişti</button><button type="button" class="btn" data-a="n">Hayır, fark etmedim</button></div>
+  </section>
+  <section class="card" id="rev" hidden></section>
+</main>
+<script>
+(() => {
+'use strict';
+const { $, $$, esc } = Kit;
+
+const DUR = 26000, DELAY = 2000;
+let t0 = 0, raf = 0, pressed = null;
+function show(id) { ['intro', 'watch', 'ask', 'rev'].forEach(s => { $('#' + s).hidden = s !== id; }); }
+$('#go').addEventListener('click', () => {
+  show('watch'); t0 = performance.now(); pressed = null;
+  const b = $('#imgB'); b.style.opacity = 0;
+  const tick = now => {
+    const el = now - t0;
+    b.style.opacity = Math.max(0, Math.min(1, (el - DELAY) / DUR));
+    $('#pb').style.width = Math.min(100, el / (DUR + DELAY + 2000) * 100) + '%';
+    if (el < DUR + DELAY + 2000) raf = requestAnimationFrame(tick); else show('ask');
+  };
+  raf = requestAnimationFrame(tick);
+});
+$('#saw').addEventListener('click', () => { pressed = Math.round((performance.now() - t0 - DELAY) / 1000); cancelAnimationFrame(raf); reveal(true); });
+$$('#ask [data-a]').forEach(b => b.addEventListener('click', () => reveal(b.dataset.a === 'y')));
+function reveal(said) {
+  show('rev');
+  $('#rev').innerHTML = `<h2>Sağdaki direğin tepesi kayboldu.</h2>
+    <div class="pair"><figure><div class="imgwrap"><img src="img/roket-a.jpg" alt=""></div><figcaption>Başta</figcaption></figure><figure><div class="imgwrap"><img src="img/roket-b.jpg" alt=""></div><figcaption>Sonda</figcaption></figure></div>
+    <p>${said ? 'Fark ettin; pek çok kişi fark etmiyor.' : 'Fark etmediysen yalnız değilsin: değişiklik yavaş olunca çoğu kişi görmüyor.'} Değişim ani olsaydı gözün hareketi hemen yakalardı. Yavaş olunca dikkati çekecek bir sinyal oluşmuyor. Bu da sahnenin her ayrıntısını kaydetmediğimizi, yalnızca dikkat ettiğimiz şeyleri izlediğimizi gösteriyor. Buna değişim körlüğü deniyor.</p>
+    <button type="button" class="btn block" id="again">Tekrar izle</button>`;
+  $('#again').addEventListener('click', () => show('intro'));
+}
+
+})();
+</script>
+</body>
+</html>

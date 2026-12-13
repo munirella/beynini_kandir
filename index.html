@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Ana sayfa · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<main class="app">
+  <header class="head">
+    <p class="eyebrow">Bilişsel Sinirbilim Kulübü</p>
+    <h1>Beynini Kandırabilir misin?</h1>
+    <p class="lead">Görevleri sunumda söylendiği sırayla yap. Bir görevi açmadan önce sırasının gelmesini bekle: bazı görevler, ne olacağını önceden bilirsen çalışmıyor.</p>
+  </header>
+  <p class="sec-title">Görevler</p>
+  <nav class="menu" id="tasks"></nav>
+  <p class="sec-title">İllüzyon galerisi</p>
+  <nav class="menu" id="gallery"></nav>
+  <p class="note">Ekran parlaklığını sonuna kadar aç. Bazı illüzyonlar telefonu yan çevirince daha iyi çalışıyor; sayfada yazıyor.</p>
+</main>
+<footer class="foot"><p>Görev sonuçların anonim olarak toplanır. Adın, e-postan ya da telefonuna ait bir bilgi kaydedilmez.</p></footer>
+<script>
+(() => {
+  const { esc, isDone, $ } = Kit;
+  const TASKS = [
+    ['priming', 'priming.html', 'Ne görüyorsun?', 'Bir figürü yorumla'],
+    ['drm', 'bellek.html', 'Kelime listesi', 'Bir liste oku, sonra hatırla'],
+    ['stroop', 'stroop.html', 'Renkler', 'Hızlı tepki görevi'],
+    ['ml', 'cizgiler.html', 'Çizgiler', 'İki çizgiyi eşitle']
+  ];
+  const GAL = [
+    ['ardil-imge.html', 'Bayrak', 'Bir noktaya 30 saniye bak', ''],
+    ['troxler.html', 'Kaybolan lekeler', 'Gözünü kıpırdatma', ''],
+    ['kor-nokta.html', 'Kör nokta', 'Telefonu yan çevir', ''],
+    ['golge.html', 'İki gri kare', 'Hangisi daha açık?', ''],
+    ['mooney.html', 'Lekeler', 'Ne görüyorsun?', ''],
+    ['degisim.html', 'Fotoğraf', '30 saniye dikkatle izle', ''],
+    ['lila.html', 'Dönen noktalar', 'Ortaya bak', 'Hareketli görsel']
+  ];
+  $('#tasks').innerHTML = TASKS.map(([k, href, t, d], i) => `<a class="mi" href="${href}"><span class="num">${i + 1}</span><span><b>${esc(t)}</b><span class="d">${esc(d)}</span></span>${isDone(k) ? '<span class="done">Yapıldı</span>' : '<span></span>'}</a>`).join('');
+  $('#gallery').innerHTML = GAL.map(([href, t, d, w], i) => `<a class="mi" href="${href}"><span class="num">${String.fromCharCode(65 + i)}</span><span><b>${esc(t)}</b><span class="d">${esc(d)}</span></span>${w ? `<span class="badge-warn">${esc(w)}</span>` : '<span></span>'}</a>`).join('');
+})();
+</script>
+</body>
+</html>

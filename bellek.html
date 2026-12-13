@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Kelime listesi · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<script>document.write(Kit.topbar)</script>
+<main class="app">
+  <script>document.write(Kit.header('Görev 2', 'Kelime listesi', 'Yaklaşık 2 dakika sürüyor.'))</script>
+  <section class="card" id="scrIntro">
+    <h2>Nasıl yapılır?</h2>
+    <ol class="list">
+      <li>Ekranda tek tek 15 kelime göreceksin. Her birini dikkatle oku ve aklında tutmaya çalış. Not alma.</li>
+      <li>Ardından kısa bir hesap sorusu bölümü var.</li>
+      <li>Son olarak bazı kelimeleri göreceksin; her biri için listede olup olmadığını söyleyeceksin.</li>
+    </ol>
+    <button type="button" class="btn primary block" id="btnStart">Listeyi başlat</button>
+  </section>
+  <section class="task" id="scrStudy" hidden>
+    <div class="task-top"><span>Kelimeleri aklında tut</span><span class="mono" id="studyCount"></span></div>
+    <div class="word-stage" id="studyWord"></div>
+  </section>
+  <section class="card" id="scrMath" hidden>
+    <div class="progress-top"><span>Hesap sorusu</span><span class="mono" id="mathCount"></span></div>
+    <p class="q-text" id="mathQ"></p>
+    <div class="choices" id="mathChoices"></div>
+  </section>
+  <section class="card" id="scrTest" hidden>
+    <div class="progress"><div class="progress-top"><span>Bu kelime listede var mıydı?</span><span class="mono" id="testCount"></span></div><div class="bar"><i id="testBar" style="width:0%"></i></div></div>
+    <div class="word-stage" id="testWord" style="height:auto;min-height:130px"></div>
+    <div class="keys">
+      <button type="button" class="btn primary" style="min-height:72px;font-size:18px" data-ans="1">Evet, vardı</button>
+      <button type="button" class="btn" style="min-height:72px;font-size:18px" data-ans="0">Hayır, yoktu</button>
+    </div>
+  </section>
+  <section class="card" id="scrDone" hidden></section>
+</main>
+<footer class="foot"><p>Yanıtların anonim olarak toplanır; adın ya da kimliğin kaydedilmez.</p></footer>
+<script>
+(() => {
+  'use strict';
+  const { $, $$, esc, shuffle } = Kit;
+  const LIST = ['yatak', 'dinlenmek', 'uyanık', 'yorgun', 'rüya', 'uyanmak', 'şekerleme', 'battaniye', 'uyuklamak', 'horlamak', 'kestirmek', 'huzur', 'esnemek', 'mahmur', 'yastık'];
+  const TEST = [
+    { w: 'yatak', type: 'gercek' }, { w: 'rüya', type: 'gercek' }, { w: 'yastık', type: 'gercek' },
+    { w: 'uyku', type: 'yem' },
+    { w: 'masa', type: 'ilgisiz' }, { w: 'kalem', type: 'ilgisiz' }, { w: 'elma', type: 'ilgisiz' }
+  ];
+  const scr = ['scrIntro', 'scrStudy', 'scrMath', 'scrTest', 'scrDone'];
+  const show = id => { scr.forEach(s => { $('#' + s).hidden = s !== id; }); document.body.classList.toggle('in-task', id === 'scrStudy'); window.scrollTo(0, 0); };
+
+  $('#btnStart').addEventListener('click', () => {
+    show('scrStudy');
+    let i = 0;
+    const w = $('#studyWord');
+    const step = () => {
+      if (i >= LIST.length) { w.textContent = ''; setTimeout(startMath, 500); return; }
+      $('#studyCount').textContent = `${i + 1} / ${LIST.length}`;
+      w.textContent = LIST[i++];
+      setTimeout(() => { w.textContent = ''; setTimeout(step, 250); }, 1500);
+    };
+    setTimeout(step, 600);
+  });
+
+  /* kısa çeldirici: 4 toplama sorusu */
+  let mi = 0; const MATH = [];
+  function startMath() {
+    for (let k = 0; k < 4; k++) {
+      const a = 12 + Math.floor(Math.random() * 40), b = 7 + Math.floor(Math.random() * 30), c = a + b;
+      MATH.push({ q: `${a} + ${b} = ?`, opts: shuffle([c, c + 10, c - 1]), ans: c });
+    }
+    mi = 0; show('scrMath'); renderMath();
+  }
+  function renderMath() {
+    if (mi >= MATH.length) { startTest(); return; }
+    const m = MATH[mi];
+    $('#mathCount').textContent = `${mi + 1} / ${MATH.length}`;
+    $('#mathQ').textContent = m.q;
+    $('#mathChoices').innerHTML = m.opts.map(o => `<button type="button" class="choice" data-v="${o}"><span>${o}</span></button>`).join('');
+    $$('#mathChoices .choice').forEach(b => b.addEventListener('click', () => { mi++; renderMath(); }));
+  }
+
+  let order = [], ti = 0; const resp = {};
+  function startTest() { order = shuffle(TEST); ti = 0; show('scrTest'); renderTest(); }
+  function renderTest() {
+    if (ti >= order.length) { finish(); return; }
+    $('#testCount').textContent = `${ti + 1} / ${order.length}`;
+    $('#testBar').style.width = (ti / order.length * 100) + '%';
+    $('#testWord').textContent = order[ti].w;
+  }
+  $$('#scrTest [data-ans]').forEach(b => b.addEventListener('click', () => {
+    if (ti >= order.length) return;
+    resp[order[ti].w] = b.dataset.ans === '1';
+    ti++; renderTest();
+  }));
+
+  async function finish() {
+    Kit.markDone('drm');
+    const nG = TEST.filter(x => x.type === 'gercek' && resp[x.w]).length;
+    const nI = TEST.filter(x => x.type === 'ilgisiz' && resp[x.w]).length;
+    const lure = !!resp['uyku'];
+    show('scrDone');
+    render(lure, nG, nI, null);
+    const st = await Kit.send('drm', { drm_yem: lure ? 'Gördüm' : 'Görmedim', drm_gercek: String(nG), drm_ilgisiz: String(nI) });
+    render(lure, nG, nI, st);
+  }
+  function render(lure, nG, nI, st) {
+    const row = x => {
+      const said = resp[x.w], truth = x.type === 'gercek';
+      const ok = said === truth;
+      return `<li>${ok ? Kit.ICON_OK : Kit.ICON_NO}<div><div><b>${esc(x.w)}</b>${x.type === 'yem' ? ' ← listede hiç yoktu' : ''}</div><div class="ans">Senin yanıtın: ${said ? 'vardı' : 'yoktu'} · Doğrusu: ${truth ? 'vardı' : 'yoktu'}</div></div></li>`;
+    };
+    $('#scrDone').innerHTML = `<p class="eyebrow">Sonucun</p>
+      <h2>${lure ? '"Uyku" kelimesini gördüğünü söyledin. Ama listede yoktu.' : '"Uyku" kelimesinin listede olmadığını doğru bildin.'}</h2>
+      <p>${lure ? 'Bu, çok yaygın bir sahte anı. Listedeki kelimelerin hepsi uykuyla ilgiliydi; beynin ortak temayı çıkarıp hiç görmediğin kelimeyi de "hatırladı".' : 'Pek çok kişi bu kelimeyi gördüğünden emin olur, çünkü listedeki bütün kelimeler uykuyla ilgiliydi.'}</p>
+      <ul class="review">${TEST.map(row).join('')}</ul>
+      <p class="small muted">Gerçek kelimelerden ${nG}/3, listede olmayan ilgisiz kelimelerden ${nI}/3 tanesine "vardı" dedin.</p>
+      ${st ? `<p class="sent">${esc(Kit.sendNote(st))}</p>` : ''}
+      <a class="btn primary block" href="index.html">Ana sayfaya dön</a>`;
+  }
+})();
+</script>
+</body>
+</html>

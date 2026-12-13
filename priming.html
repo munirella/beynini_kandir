@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Ne görüyorsun? · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<script>document.write(Kit.topbar)</script>
+<main class="app">
+  <script>document.write(Kit.header('Görev 1', 'Ne görüyorsun?', 'Yaklaşık 1 dakika sürüyor.'))</script>
+  <section class="card" id="scrIntro">
+    <h2>Nasıl yapılır?</h2>
+    <p>Ekranda birkaç hayvan resmi göreceksin. Her birinin adını içinden söyle.</p>
+    <p>Ardından bir çizim göreceksin. Çizimde <b>ilk gördüğün şeyi</b> seç. Uzun düşünme.</p>
+    <p class="note">Yanındakinin ekranına bakma: herkes aynı resimleri görmüyor.</p>
+    <button type="button" class="btn primary block" id="btnStart">Başla</button>
+  </section>
+  <section class="task" id="scrPrime" hidden>
+    <div class="word-stage" id="primeStage" style="font-size:clamp(80px,26vw,140px)"></div>
+    <p class="muted small" style="text-align:center">Hayvanın adını içinden söyle</p>
+  </section>
+  <section class="card" id="scrFig" hidden>
+    <div id="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Belirsiz figür" style="width:100%;height:auto;display:block;border-radius:14px">
+<rect width="400" height="300" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M178 104 C140 84,80 72,38 76 C18 78,16 98,34 104 C80 116,130 124,170 134"/>
+<path d="M172 142 C130 138,82 136,46 142 C26 146,26 166,46 168 C90 172,140 170,182 170"/>
+<path d="M178 104 C215 68,300 66,338 112 C352 130,356 152,352 166 C349 174,342 176,338 178 C344 182,346 190,340 198 C334 210,326 218,318 224 C312 250,312 275,314 298"/>
+<path d="M182 170 C186 212,190 255,194 298"/>
+<path d="M338 178 C330 180,322 184,318 190"/>
+</g>
+<circle cx="228" cy="124" r="9" fill="#111"/>
+</svg>
+</div>
+    <h2>İlk ne gördün?</h2>
+    <div class="choices" id="choices"></div>
+  </section>
+  <section class="card" id="scrDone" hidden></section>
+</main>
+<footer class="foot"><p>Yanıtın anonim olarak toplanır; adın ya da kimliğin kaydedilmez.</p></footer>
+<script>
+(() => {
+  'use strict';
+  const { $, esc, shuffle, store } = Kit;
+  const SETS = {
+    kus: ['🐦', '🦜', '🦢', '🐧', '🦉', '🦩'],
+    memeli: ['🐿️', '🐹', '🦔', '🐭', '🐈', '🐕']
+  };
+  const GKEY = 'bkm.prime.group';
+  let group = store.get(GKEY, null);
+  if (group !== 'kus' && group !== 'memeli') { group = Math.random() < 0.5 ? 'kus' : 'memeli'; store.set(GKEY, group); }
+  const OPTS = ['Ördek', 'Tavşan', 'Başka bir şey'];
+  const scr = ['scrIntro', 'scrPrime', 'scrFig', 'scrDone'];
+  const show = id => { scr.forEach(s => { $('#' + s).hidden = s !== id; }); window.scrollTo(0, 0); };
+
+  $('#btnStart').addEventListener('click', () => {
+    show('scrPrime');
+    const seq = shuffle(SETS[group]);
+    let i = 0;
+    const st = $('#primeStage');
+    const step = () => {
+      if (i >= seq.length) { st.textContent = ''; setTimeout(showFig, 400); return; }
+      st.textContent = seq[i++];
+      setTimeout(() => { st.textContent = ''; setTimeout(step, 300); }, 1500);
+    };
+    step();
+  });
+  function showFig() {
+    show('scrFig');
+    $('#choices').innerHTML = OPTS.map((o, k) => `<button type="button" class="choice" data-k="${k}"><span class="mark">${String.fromCharCode(65 + k)}</span><span>${esc(o)}</span></button>`).join('');
+    Kit.$$('#choices .choice').forEach(b => b.addEventListener('click', () => answer(OPTS[+b.dataset.k])));
+  }
+  async function answer(ans) {
+    Kit.markDone('priming');
+    show('scrDone');
+    render(ans, null);
+    const fields = group === 'kus' ? { prime_kus: ans } : { prime_memeli: ans };
+    const st = await Kit.send('priming', fields);
+    render(ans, st);
+  }
+  function render(ans, st) {
+    const other = ans === 'Ördek' ? 'tavşanı' : ans === 'Tavşan' ? 'ördeği' : 'ördeği ya da tavşanı';
+    $('#scrDone').innerHTML = `<p class="eyebrow">Yanıtın: ${esc(ans)}</p>
+      <div>${$('#fig').innerHTML}</div>
+      <h2>Şimdi ${esc(other)} görebiliyor musun?</h2>
+      <p>Bu çizim hem ördek hem tavşan olarak görülebiliyor: sola uzanan şekiller ördeğin gagası ya da tavşanın kulakları olabilir.</p>
+      <p>Salondakilerin bir kısmı önce kuş resimleri, bir kısmı da kemirgen ve memeli resimleri gördü. Kapanışta iki grubun yanıtlarını karşılaştıracağız.</p>
+      ${st ? `<p class="sent">${esc(Kit.sendNote(st))}</p>` : ''}
+      <a class="btn primary block" href="index.html">Ana sayfaya dön</a>`;
+  }
+})();
+</script>
+</body>
+</html>

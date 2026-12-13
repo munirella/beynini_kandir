@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Çizgiler · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<script>document.write(Kit.topbar)</script>
+<main class="app">
+  <script>document.write(Kit.header('Görev 4', 'Çizgiler', 'İki çizgiyi eşit uzunluğa getir. Yaklaşık 1 dakika sürüyor.'))</script>
+  <section class="card" id="scrIntro">
+    <h2>Nasıl yapılır?</h2>
+    <p>Ekranda iki yatay çizgi göreceksin. Üstteki çizgi sabit. Alttaki çizginin uzunluğunu kaydırıcıyla değiştir ve <b>yalnızca yatay çizgilerin</b> eşit uzunlukta göründüğü yere getir. Uçlardaki küçük çizgileri hesaba katma.</p>
+    <p>Bunu iki kez yapacaksın. Cetvel ya da parmak kullanma, gözünle karar ver.</p>
+    <button type="button" class="btn primary block" id="btnStart">Başla</button>
+  </section>
+  <section class="card" id="scrTask" hidden>
+    <div class="progress-top"><span>Alttaki çizgiyi üsttekine eşitle</span><span class="mono" id="trialCount"></span></div>
+    <svg id="ml" viewBox="0 0 360 220" style="width:100%;height:auto;display:block;background:var(--surface-2);border-radius:14px" role="img" aria-label="İki çizgi"></svg>
+    <div class="row" style="gap:8px;flex-wrap:nowrap">
+      <button type="button" class="btn" id="minus" aria-label="Kısalt" style="min-width:52px">−</button>
+      <input type="range" id="slider" min="70" max="270" step="0.5" style="flex:1;min-width:0">
+      <button type="button" class="btn" id="plus" aria-label="Uzat" style="min-width:52px">+</button>
+    </div>
+    <button type="button" class="btn primary block" id="btnOk">Eşit görünüyor</button>
+  </section>
+  <section class="card" id="scrDone" hidden></section>
+</main>
+<footer class="foot"><p>Sonucun anonim olarak toplanır; adın ya da kimliğin kaydedilmez.</p></footer>
+<script>
+(() => {
+  'use strict';
+  const { $, esc } = Kit;
+  const REF = 150, FIN = 22, ANG = 35 * Math.PI / 180, CX = 180;
+  const fx = FIN * Math.cos(ANG), fy = FIN * Math.sin(ANG);
+  const show = id => { ['scrIntro', 'scrTask', 'scrDone'].forEach(s => { $('#' + s).hidden = s !== id; }); window.scrollTo(0, 0); };
+  function line(len, y, kind, fins) {
+    const x0 = CX - len / 2, x1 = CX + len / 2;
+    const d = kind === 'tails' ? -1 : 1;  /* tails: kanatlar dışa (uzun görünür); heads: içe (kısa görünür) */
+    let s = `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/>`;
+    if (fins) {
+      s += `<line x1="${x0}" y1="${y}" x2="${x0 + d * fx}" y2="${y - fy}"/><line x1="${x0}" y1="${y}" x2="${x0 + d * fx}" y2="${y + fy}"/>`;
+      s += `<line x1="${x1}" y1="${y}" x2="${x1 - d * fx}" y2="${y - fy}"/><line x1="${x1}" y1="${y}" x2="${x1 - d * fx}" y2="${y + fy}"/>`;
+    }
+    return s;
+  }
+  function draw(len, fins = true) {
+    $('#ml').innerHTML = `<g stroke="var(--ink)" stroke-width="3" stroke-linecap="round">${line(REF, 70, 'tails', fins)}${line(len, 150, 'heads', fins)}</g>`;
+  }
+  const starts = Math.random() < 0.5 ? [105, 225] : [225, 105];
+  let trial = 0; const set = [];
+  const sl = $('#slider');
+  function startTrial() {
+    $('#trialCount').textContent = `${trial + 1} / 2`;
+    sl.value = starts[trial] + (Math.random() * 10 - 5);
+    draw(+sl.value);
+  }
+  sl.addEventListener('input', () => draw(+sl.value));
+  $('#minus').addEventListener('click', () => { sl.value = Math.max(70, +sl.value - 1); draw(+sl.value); });
+  $('#plus').addEventListener('click', () => { sl.value = Math.min(270, +sl.value + 1); draw(+sl.value); });
+  $('#btnStart').addEventListener('click', () => { show('scrTask'); startTrial(); });
+  $('#btnOk').addEventListener('click', () => {
+    set.push(+sl.value); trial++;
+    if (trial < 2) startTrial(); else finish();
+  });
+  function bin(p) {
+    if (p < 0) return 'negatif';
+    if (p < 5) return '%0-4'; if (p < 10) return '%5-9'; if (p < 15) return '%10-14'; if (p < 20) return '%15-19'; if (p < 30) return '%20-29';
+    return '%30+';
+  }
+  async function finish() {
+    Kit.markDone('ml');
+    const mean = (set[0] + set[1]) / 2;
+    const pct = Math.round((mean / REF - 1) * 100);
+    show('scrDone');
+    render(mean, pct, null);
+    const st = await Kit.send('ml', { ml: bin(pct) });
+    render(mean, pct, st);
+  }
+  function render(mean, pct, st) {
+    const svgA = `<svg viewBox="0 0 360 220" style="width:100%;height:auto;display:block;background:var(--surface-2);border-radius:14px"><g stroke="var(--ink)" stroke-width="3" stroke-linecap="round">${line(REF, 70, 'tails', true)}${line(mean, 150, 'heads', true)}</g></svg>`;
+    const svgB = `<svg viewBox="0 0 360 220" style="width:100%;height:auto;display:block;background:var(--surface-2);border-radius:14px"><g stroke="var(--ink)" stroke-width="3" stroke-linecap="round">${line(REF, 70, 'tails', false)}${line(mean, 150, 'heads', false)}</g></svg>`;
+    $('#scrDone').innerHTML = `<p class="eyebrow">Sonucun</p>
+      <div class="eff"><span class="big-num">${pct > 0 ? '+' : ''}${pct}%</span><span>illüzyonun büyüklüğü</span></div>
+      <p>${pct > 0 ? `Alttaki çizgiyi, eşit görünsün diye üsttekinden ortalama <b>%${pct}</b> daha uzun yaptın.` : 'Bu denemede alttaki çizgiyi üsttekinden uzun yapmadın; illüzyon sende zayıf çalışmış.'}</p>
+      <div class="pair"><figure>${svgA}<figcaption>Senin eşitlediğin hâli</figcaption></figure><figure>${svgB}<figcaption>Uçlar olmadan</figcaption></figure></div>
+      <p>Bu Müller-Lyer illüzyonu. Uçlardaki çizgilerin yönü, beynin uzunluğu nasıl tahmin ettiğini değiştiriyor. Bir açıklamaya göre görsel sistem bu çizgileri bir odanın ya da binanın köşeleri gibi derinlik ipucu olarak yorumluyor. Ama illüzyonun neden oluştuğu hâlâ tartışmalı.</p>
+      ${st ? `<p class="sent">${esc(Kit.sendNote(st))}</p>` : ''}
+      <a class="btn primary block" href="index.html">Ana sayfaya dön</a>`;
+  }
+})();
+</script>
+</body>
+</html>

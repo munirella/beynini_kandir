@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Kaybolan lekeler · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<script>document.write(Kit.topbar)</script>
+<main class="app">
+  <script>document.write(Kit.header('Galeri B', 'Kaybolan lekeler', 'Gözünü kıpırdatmadan bak.'))</script>
+  <section class="card" id="intro">
+    <h2>Nasıl yapılır?</h2>
+    <p>Ekranın ortasında küçük bir artı işareti olacak. Ona bak ve <b>gözünü hiç kıpırdatma</b>. 15–20 saniye bekle. Çevredeki renkli lekelere ne oluyor?</p>
+    <button type="button" class="btn primary block" id="go">Başla</button>
+  </section>
+  <section class="card" id="after" hidden>
+    <h2>Ne gördün?</h2>
+    <p>Lekeler birer birer kayboldu ve yerlerini gri zemin doldurdu; gözünü kıpırdattığında geri geldiler. Buna Troxler sönmesi deniyor.</p>
+    <p>Görme sistemi değişmeyen uyarana zamanla daha az tepki veriyor. Normalde gözlerimiz sürekli küçük hareketler yaparak görüntüyü tazeliyor; sen gözünü sabitlediğinde, kenarları bulanık ve görüş alanının çevresindeki lekeler sinyal üretmez hâle geliyor ve beyin boşluğu arka planla dolduruyor.</p>
+    <button type="button" class="btn block" id="again">Tekrar dene</button>
+  </section>
+</main>
+<script>
+(() => {
+'use strict';
+const { $, $$, esc } = Kit;
+
+const SVG = '<svg viewBox="0 0 680 450" preserveAspectRatio="xMidYMid meet" style="width:100vw;height:100vh;display:block" aria-hidden="true"><defs><radialGradient id="gC77DB5"><stop offset="0%" stop-color="#C77DB5"/><stop offset="100%" stop-color="#9A9A9A" stop-opacity="0"/></radialGradient><radialGradient id="g7FB3C9"><stop offset="0%" stop-color="#7FB3C9"/><stop offset="100%" stop-color="#9A9A9A" stop-opacity="0"/></radialGradient><radialGradient id="gC9B26F"><stop offset="0%" stop-color="#C9B26F"/><stop offset="100%" stop-color="#9A9A9A" stop-opacity="0"/></radialGradient></defs><rect width="680" height="450" fill="#9A9A9A"/><circle cx="200" cy="110" r="72" fill="url(#gC77DB5)"/><circle cx="480" cy="110" r="72" fill="url(#g7FB3C9)"/><circle cx="120" cy="250" r="72" fill="url(#gC9B26F)"/><circle cx="560" cy="250" r="72" fill="url(#gC77DB5)"/><circle cx="240" cy="340" r="72" fill="url(#g7FB3C9)"/><circle cx="440" cy="340" r="72" fill="url(#gC9B26F)"/><line x1="332" y1="225" x2="348" y2="225" stroke="#222" stroke-width="2.5"/><line x1="340" y1="217" x2="340" y2="233" stroke="#222" stroke-width="2.5"/></svg>';
+function run() { Kit.stage(SVG, { bg: '#9A9A9A', tip: 'Artıya bak, gözünü kıpırdatma', onClose: () => { $('#intro').hidden = true; $('#after').hidden = false; } }); }
+$('#go').addEventListener('click', run); $('#again').addEventListener('click', run);
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Kör nokta · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<script>document.write(Kit.topbar)</script>
+<main class="app">
+  <script>document.write(Kit.header('Galeri C', 'Kör nokta', 'Telefonu yan çevir.'))</script>
+  <section class="card" id="intro">
+    <h2>Nasıl yapılır?</h2>
+    <ol class="list"><li>Telefonu <b>yan çevir</b>.</li><li>Sol gözünü kapat (ya da elinle ört).</li><li>Sağ gözünle yalnızca soldaki <b>X</b> işaretine bak; kırmızı noktaya bakma.</li><li>Telefonu yüzüne yavaşça yaklaştır ve uzaklaştır. Bir noktada kırmızı nokta kaybolacak.</li></ol>
+    <div class="row"><button type="button" class="btn primary" id="go1">1. Düz ekran</button><button type="button" class="btn" id="go2">2. Çizgili ekran</button></div>
+  </section>
+  <section class="card" id="after" hidden>
+    <h2>Ne oldu?</h2>
+    <p>Retinada görme sinirinin gözden çıktığı yerde ışığa duyarlı hücre yok. Nokta bu bölgeye düşünce görünmez oluyor: bu senin kör noktan.</p>
+    <p>Çizgili ekranda daha ilginç bir şey oluyor: nokta kaybolunca yerinde bir boşluk görmüyorsun, çizgiler kesintisiz devam ediyormuş gibi görünüyor. Beyin eksik bilgiyi çevresine bakarak tahminle dolduruyor.</p>
+    <div class="row"><button type="button" class="btn" id="again1">Düz ekran</button><button type="button" class="btn" id="again2">Çizgili ekran</button></div>
+  </section>
+</main>
+<script>
+(() => {
+'use strict';
+const { $, $$, esc } = Kit;
+
+const A = '<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" style="width:100vw;height:100vh;display:block" aria-hidden="true"><rect width="800" height="400" fill="#fff"/><g stroke="#000" stroke-width="7" stroke-linecap="round"><line x1="135" y1="185" x2="165" y2="215"/><line x1="165" y1="185" x2="135" y2="215"/></g><circle cx="610" cy="200" r="20" fill="#d0021b"/></svg>', B = '<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" style="width:100vw;height:100vh;display:block" aria-hidden="true"><rect width="800" height="400" fill="#fff"/><line x1="0" y1="150" x2="800" y2="150" stroke="#222" stroke-width="3"/><line x1="0" y1="175" x2="800" y2="175" stroke="#222" stroke-width="3"/><line x1="0" y1="200" x2="800" y2="200" stroke="#222" stroke-width="3"/><line x1="0" y1="225" x2="800" y2="225" stroke="#222" stroke-width="3"/><line x1="0" y1="250" x2="800" y2="250" stroke="#222" stroke-width="3"/><g stroke="#000" stroke-width="7" stroke-linecap="round"><line x1="135" y1="185" x2="165" y2="215"/><line x1="165" y1="185" x2="135" y2="215"/></g><circle cx="610" cy="200" r="20" fill="#d0021b"/></svg>';
+function run(svg) { Kit.stage(svg, { bg: '#fff', tip: 'Sol gözünü kapat, X\'e bak, telefonu yaklaştır', onClose: () => { $('#intro').hidden = true; $('#after').hidden = false; } }); }
+$('#go1').addEventListener('click', () => run(A)); $('#go2').addEventListener('click', () => run(B));
+$('#again1').addEventListener('click', () => run(A)); $('#again2').addEventListener('click', () => run(B));
+
+})();
+</script>
+</body>
+</html>

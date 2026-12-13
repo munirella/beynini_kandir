@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a3aa7">
+<title>Dönen noktalar · Beynini Kandırabilir misin?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234a3aa7%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/kit.css">
+<script src="config.js"></script>
+<script src="assets/kit.js"></script>
+</head>
+<body>
+<script>document.write(Kit.topbar)</script>
+<main class="app">
+  <script>document.write(Kit.header('Galeri G', 'Dönen noktalar', 'Ortadaki artıya bak.'))</script>
+  <section id="warn"></section>
+  <section class="card" id="intro" hidden>
+    <h2>Nasıl yapılır?</h2>
+    <p>Ortadaki artı işaretine bak ve gözünü ayırma. Önce dönen bir boşluk göreceksin. 15–20 saniye sonra ne değişiyor?</p>
+    <button type="button" class="btn primary block" id="go">Başla</button>
+  </section>
+  <section class="card" id="after" hidden>
+    <h2>Ne gördün?</h2>
+    <p>Çoğu kişi bir süre sonra pembe noktaların kaybolduğunu ve çember üzerinde dönen <b>yeşil</b> bir nokta gördüğünü söylüyor. Ekranda yeşil bir şey yok.</p>
+    <p>İki etki birlikte çalışıyor: kaybolan her noktanın yerinde tamamlayıcı renkte (yeşil) bir ardıl imge beliriyor, gözünü sabitlediğin için de pembe noktalar Troxler sönmesiyle siliniyor. Arka arkaya beliren ardıl imgeleri beyin dönen tek bir nokta olarak birleştiriyor.</p>
+    <button type="button" class="btn block" id="again">Tekrar dene</button>
+  </section>
+</main>
+<script>
+(() => {
+'use strict';
+const { $, $$, esc } = Kit;
+
+const SVG = '<svg viewBox="0 0 400 400" style="width:min(96vw,90vh);height:auto;display:block" aria-hidden="true"><defs><radialGradient id="lg"><stop offset="0%" stop-color="#d985d9"/><stop offset="45%" stop-color="#d9a3d9" stop-opacity=".8"/><stop offset="100%" stop-color="#bfbfbf" stop-opacity="0"/></radialGradient></defs><rect width="400" height="400" fill="#bfbfbf"/><circle class="d" cx="200.0" cy="80.0" r="26" fill="url(#lg)"/><circle class="d" cx="260.0" cy="96.1" r="26" fill="url(#lg)"/><circle class="d" cx="303.9" cy="140.0" r="26" fill="url(#lg)"/><circle class="d" cx="320.0" cy="200.0" r="26" fill="url(#lg)"/><circle class="d" cx="303.9" cy="260.0" r="26" fill="url(#lg)"/><circle class="d" cx="260.0" cy="303.9" r="26" fill="url(#lg)"/><circle class="d" cx="200.0" cy="320.0" r="26" fill="url(#lg)"/><circle class="d" cx="140.0" cy="303.9" r="26" fill="url(#lg)"/><circle class="d" cx="96.1" cy="260.0" r="26" fill="url(#lg)"/><circle class="d" cx="80.0" cy="200.0" r="26" fill="url(#lg)"/><circle class="d" cx="96.1" cy="140.0" r="26" fill="url(#lg)"/><circle class="d" cx="140.0" cy="96.1" r="26" fill="url(#lg)"/><line x1="192" y1="200" x2="208" y2="200" stroke="#111" stroke-width="2.5"/><line x1="200" y1="192" x2="200" y2="208" stroke="#111" stroke-width="2.5"/></svg>';
+Kit.motionWarning($('#warn'), () => { $('#warn').hidden = true; $('#intro').hidden = false; });
+function run() {
+  const s = Kit.stage(SVG, { bg: '#bfbfbf', tip: 'Artıya bak, gözünü ayırma', onClose: () => { clearInterval(iv); $('#intro').hidden = true; $('#after').hidden = false; } });
+  const ds = Array.from(s.el.querySelectorAll('.d'));
+  let k = 0;
+  const iv = setInterval(() => { ds.forEach((d, j) => { d.style.visibility = j === k ? 'hidden' : 'visible'; }); k = (k + 1) % ds.length; }, 100);
+}
+$('#go').addEventListener('click', run); $('#again').addEventListener('click', run);
+
+})();
+</script>
+</body>
+</html>
