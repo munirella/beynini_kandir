@@ -14,11 +14,11 @@
 <body>
 <script>document.write(Kit.topbar)</script>
 <main class="app">
-  <script>document.write(Kit.header('Galeri G', 'Dönen noktalar', 'Ortadaki artıya bak.'))</script>
+  <script>document.write(Kit.header('Galeri F', 'Dönen noktalar', 'Ortadaki artıya bak.'))</script>
   <section id="warn"></section>
   <section class="card" id="intro" hidden>
     <h2>Nasıl yapılır?</h2>
-    <p>Ortadaki artı işaretine bak ve gözünü ayırma. Önce dönen bir boşluk göreceksin. 15–20 saniye sonra ne değişiyor?</p>
+    <p>Ortadaki artı işaretine bak ve gözünü ayırma. Önce dönen bir boşluk göreceksin. Bir süre sonra ne değişiyor? Görsel 20 saniye sonra kendiliğinden kapanır.</p>
     <button type="button" class="btn primary block" id="go">Başla</button>
   </section>
   <section class="card" id="after" hidden>
@@ -36,7 +36,9 @@ const { $, $$, esc } = Kit;
 const SVG = '<svg viewBox="0 0 400 400" style="width:min(96vw,90vh);height:auto;display:block" aria-hidden="true"><defs><radialGradient id="lg"><stop offset="0%" stop-color="#d985d9"/><stop offset="45%" stop-color="#d9a3d9" stop-opacity=".8"/><stop offset="100%" stop-color="#bfbfbf" stop-opacity="0"/></radialGradient></defs><rect width="400" height="400" fill="#bfbfbf"/><circle class="d" cx="200.0" cy="80.0" r="26" fill="url(#lg)"/><circle class="d" cx="260.0" cy="96.1" r="26" fill="url(#lg)"/><circle class="d" cx="303.9" cy="140.0" r="26" fill="url(#lg)"/><circle class="d" cx="320.0" cy="200.0" r="26" fill="url(#lg)"/><circle class="d" cx="303.9" cy="260.0" r="26" fill="url(#lg)"/><circle class="d" cx="260.0" cy="303.9" r="26" fill="url(#lg)"/><circle class="d" cx="200.0" cy="320.0" r="26" fill="url(#lg)"/><circle class="d" cx="140.0" cy="303.9" r="26" fill="url(#lg)"/><circle class="d" cx="96.1" cy="260.0" r="26" fill="url(#lg)"/><circle class="d" cx="80.0" cy="200.0" r="26" fill="url(#lg)"/><circle class="d" cx="96.1" cy="140.0" r="26" fill="url(#lg)"/><circle class="d" cx="140.0" cy="96.1" r="26" fill="url(#lg)"/><line x1="192" y1="200" x2="208" y2="200" stroke="#111" stroke-width="2.5"/><line x1="200" y1="192" x2="200" y2="208" stroke="#111" stroke-width="2.5"/></svg>';
 Kit.motionWarning($('#warn'), () => { $('#warn').hidden = true; $('#intro').hidden = false; });
 function run() {
-  const s = Kit.stage(SVG, { bg: '#bfbfbf', tip: 'Artıya bak, gözünü ayırma', onClose: () => { clearInterval(iv); $('#intro').hidden = true; $('#after').hidden = false; } });
+  let left = 20;
+  const s = Kit.stage(SVG, { bg: '#bfbfbf', tip: 'Artıya bak, gözünü ayırma · ' + left, onClose: () => { clearInterval(iv); clearInterval(tv); $('#intro').hidden = true; $('#after').hidden = false; } });
+  const tv = setInterval(() => { left--; if (left > 0) s.setTip('Artıya bak, gözünü ayırma · ' + left); else s.close(); }, 1000);
   const ds = Array.from(s.el.querySelectorAll('.d'));
   let k = 0;
   const iv = setInterval(() => { ds.forEach((d, j) => { d.style.visibility = j === k ? 'hidden' : 'visible'; }); k = (k + 1) % ds.length; }, 100);
